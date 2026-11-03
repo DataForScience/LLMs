@@ -25,6 +25,7 @@ These notebooks teach you to build the scaffolding that transforms an LLM from a
 | **[05 - MCP Server.ipynb](./05%20-%20MCP%20Server.ipynb)** | **[An MCP Server from Scratch](https://data4sci.substack.com/p/an-mcp-server-from-scratch)** | Build an MCP server from scratch: OpenAlex data pipeline, SQLite + FTS5, raw JSON-RPC over stdio, and a from-scratch client |
 | None | **[LLMs Are the New Wikipedia](https://data4sci.substack.com/p/llms-are-the-new-wikipedia)** | Every old criticism is new again: why the reliability debate around LLMs mirrors Wikipedia's early years, and why quantitative evaluation is what settles it |
 | **[06 - Local Inference with vLLM.ipynb](./06%20-%20Local%20Inference%20with%20vLLM.ipynb)** | **[Local LLM Inference at Scale with vLLM](https://data4sci.substack.com/p/local-llm-inference-at-scale-with)** | Run an open-weight model with vLLM: choosing a model from memory bandwidth, continuous batching, prefix caching, and structured outputs over thousands of abstracts |
+| **[07 - Jev 101.ipynb](./07%20-%20Jev%20101.ipynb)** | None | Meet Jev, TypeSafe's System 1 model: typed `Noul`, `Choice`, and `Score` questions through the TypeSafe SDK, calibrated probabilities instead of text, and many questions billed as one call |
 
 ## Learning Path
 
@@ -33,7 +34,8 @@ These notebooks teach you to build the scaffolding that transforms an LLM from a
 3. **Then Notebook 3** (`03 - Advanced Agentic Harness.ipynb`) to upgrade the harness with production-grade patterns
 4. **Continue with Notebook 4** (`04 - Evaluating Agentic Harnesses.ipynb`) to measure whether any of it actually works
 5. **Continue with Notebook 5** (`05 - MCP Server.ipynb`) to hand real data to an agent through a from-scratch MCP server
-6. **Finish with Notebook 6** (`06 - Local Inference with vLLM.ipynb`) to run an open-weight model on your own GPU and process thousands of documents with it
+6. **Continue with Notebook 6** (`06 - Local Inference with vLLM.ipynb`) to run an open-weight model on your own GPU and process thousands of documents with it
+7. **Finish with Notebook 7** (`07 - Jev 101.ipynb`) to meet a model that makes typed decisions instead of generating text
 
 Notebooks 3 and 4 share a module, [`d4sci_harness.py`](./d4sci_harness.py) — notebook 3 builds it
 step by step, notebook 4 imports it. See [The harness as a module](#the-harness-as-a-module) below.
@@ -44,7 +46,7 @@ database that notebook 5 builds, and needs a Linux machine with an NVIDIA GPU �
 
 ## Key Features
 
-- **Almost no API keys** — Only notebook 1 requires a hosted model. Notebooks 3 and 4 switch to a rule-based mock backend with one line, notebooks 2 and 5 don't call an LLM at all, and notebook 6 runs an open-weight model on your own GPU
+- **Almost no API keys** — Only notebooks 1 and 7 require a hosted model. Notebooks 3 and 4 switch to a rule-based mock backend with one line, notebooks 2 and 5 don't call an LLM at all, notebook 6 runs an open-weight model on your own GPU, and notebook 7 needs a TypeSafe key
 - **Production-ready patterns** — Learn the same techniques used in Claude Code, Cursor, and Devin
 - **Hands-on implementation** — Build everything from scratch to understand every design decision
 - **Measured, not asserted** — The eval suite in notebook 4 turns "it worked once" into pass rates, cost, and failure-mode distributions, and notebook 6 measures every inference-engine claim on the hardware in front of you
@@ -138,6 +140,19 @@ Stop treating the model as a remote service: run an open-weight LLM yourself wit
 
 **What you'll build:** A structured extraction over 2,000 "scaling laws" abstracts sampled from notebook 5's OpenAlex database, turned into an analysis of which fields use the term, whether the model agrees with OpenAlex's own topic labels, and how often a "scaling law" is actually a power law.
 
+### Notebook 7: Jev 101
+Not every LLM call needs to generate text. Jev, [TypeSafe's](https://typesafe.ai) "System 1" model, answers typed questions about a piece of input with calibrated probabilities, and never writes a word.
+
+**Core concepts:**
+- **Two kinds of model** — generation (Claude) vs. typed decisions (Jev): output, context window, price, and latency compared side by side
+- **The request** — a `state` (string, JSON object, or array), a mapping of named questions, and a model ID, sent through the typed [TypeSafe Python SDK](https://docs.typesafe.ai/introduction/quickstart)
+- **`Noul`** — a yes/no question that returns one probability, which is its own confidence
+- **`Choice`** — one label from up to 255, with a probability for every option, so you see what the model almost picked
+- **`Score`** — a position on an ordered scale, returned as a probability-weighted score you round yourself
+- **Many questions, one call** — the state is billed once however many questions ride along, measured against the same questions as separate calls
+
+**What you'll build:** A small banking-support triage, with team routing, urgency, and refund detection, answered by Jev in a single call.
+
 ## The harness as a module
 
 Everything notebook 3 builds step by step — typed tools, the plan DAG, the parallel executor, multi-tier memory, the verification hierarchy, multi-dimensional budgets, structured tracing, and the `Orchestrator` that composes them — also lives in [`d4sci_harness.py`](./d4sci_harness.py) as an importable module. Notebook 3 constructs it; notebook 4 imports it, which is how you would consume it in a real project:
@@ -211,6 +226,7 @@ LLMs/
 ├── 04 - Evaluating Agentic Harnesses.ipynb # Notebook 4: Eval suite, cost, failure modes
 ├── 05 - MCP Server.ipynb                   # Notebook 5: MCP server from scratch
 ├── 06 - Local Inference with vLLM.ipynb    # Notebook 6: Self-hosted inference with vLLM
+├── 07 - Jev 101.ipynb                      # Notebook 7: Typed decisions with Jev
 ├── d4sci_harness.py                        # The harness from notebook 3, importable
 ├── mcp_server/                             # Notebook 5's executable pieces
 │   ├── mcp_openalex_server.py              # The from-scratch MCP stdio server
@@ -260,7 +276,7 @@ The project requires Python 3.13 or newer; `uv venv` picks a matching interprete
 
 ### 2) API Keys
 
-Notebook 1 is the only notebook that needs an API key: it calls Claude through `AnthropicProvider` and has no offline fallback. Notebooks 3 and 4 include a rule-based mock provider that is smart enough to drive the demos, notebooks 2 and 5 don't call an LLM at all, and notebook 6 runs its model locally (see [Hardware for notebook 6](#3-hardware-for-notebook-6)).
+Notebook 1 is the only notebook that needs an Anthropic API key: it calls Claude through `AnthropicProvider` and has no offline fallback. Notebook 7 needs a TypeSafe key (see below). Notebooks 3 and 4 include a rule-based mock provider that is smart enough to drive the demos, notebooks 2 and 5 don't call an LLM at all, and notebook 6 runs its model locally (see [Hardware for notebook 6](#3-hardware-for-notebook-6)).
 
 Notebooks 3 and 4 ship with `BACKEND = "anthropic"`, so to run them offline set:
 
@@ -272,6 +288,12 @@ For notebook 1, and for notebooks 3 and 4 on the real backend, export your Anthr
 
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
+```
+
+Notebook 7 calls Jev live through the TypeSafe SDK, so it needs a TypeSafe API key:
+
+```bash
+export TYPESAFE_API_KEY=...
 ```
 
 Notebook 5 needs an `OPENALEX_API_KEY` only for a fresh data fetch — the cached raw
