@@ -26,6 +26,7 @@ These notebooks teach you to build the scaffolding that transforms an LLM from a
 | None | **[LLMs Are the New Wikipedia](https://data4sci.substack.com/p/llms-are-the-new-wikipedia)** | Every old criticism is new again: why the reliability debate around LLMs mirrors Wikipedia's early years, and why quantitative evaluation is what settles it |
 | **[06 - Local Inference with vLLM.ipynb](./06%20-%20Local%20Inference%20with%20vLLM.ipynb)** | **[Local LLM Inference at Scale with vLLM](https://data4sci.substack.com/p/local-llm-inference-at-scale-with)** | Run an open-weight model with vLLM: choosing a model from memory bandwidth, continuous batching, prefix caching, and structured outputs over thousands of abstracts |
 | **[07 - Jev 101.ipynb](./07%20-%20Jev%20101.ipynb)** | **[Jev 101: A new class of model](https://data4sci.substack.com/p/jev-101)** | Meet Jev, TypeSafe's System 1 model: typed `Noul`, `Choice`, and `Score` questions through the TypeSafe SDK, calibrated probabilities instead of text, and many questions billed as one call |
+| None | **[Happy Birthday, ChatGPT:A Small Timeline of Large Language Models](https://data4sci.substack.com/p/happy-birthday-chatgpt)** | The papers and announcements that introduced each new capability, from the Transformer (2017) to November 2026 |
 
 ## Learning Path
 
